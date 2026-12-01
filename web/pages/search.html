@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多策略查找 · 股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+
+<body data-page="search">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <div class="search-layout">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>查找条件</h3>
+                <p>输入股票英文名；字典树策略支持英文名前缀。</p>
+              </div>
+              <span class="badge badge-teal">第 4-10 关</span>
+            </div>
+            <form id="search-form">
+              <div class="field">
+                <label for="search-strategy">查找策略</label>
+                <select id="search-strategy"></select>
+              </div>
+              <div class="field" style="margin-top:12px">
+                <label for="search-keyword">股票英文名 / 前缀</label>
+                <input class="input" id="search-keyword" list="english-name-list" placeholder="例如：Espressif Technology"
+                  autocomplete="off" required>
+                <span class="hint">顺序、折半、BST、B 树与散列均按完整英文名匹配；字典树按前缀匹配。</span>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">执行查找</button>
+                <button class="btn btn-sm" type="button" id="search-clear">清空</button>
+              </div>
+            </form>
+            <datalist id="english-name-list"></datalist>
+            <div class="example-chips" id="search-examples">
+              <span class="example-chip" data-key="Espressif Technology">Espressif Technology</span>
+              <span class="example-chip" data-key="Espressif">Espressif 前缀</span>
+              <span class="example-chip" data-key="Digital China">Digital China</span>
+              <span class="example-chip" data-key="Xinzhi Group">Xinzhi Group</span>
+              <span class="example-chip" data-key="Ickey Electronics City">Ickey Electronics City</span>
+            </div>
+            <div class="divider"></div>
+            <div class="alert alert-info">
+              <span>ASL</span>
+              <div>平均查找长度（Average Search Length）。不同策略的 ASL 计算口径不同：顺序查找为 (n+1)/2，折半查找按判定树层数统计，二叉排序树按结点层数统计，B
+                树按关键字层数统计，字典树为英文名长度平均值，散列按探测次数统计。</div>
+            </div>
+          </section>
+
+          <div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">查找结果</div>
+                <div class="stat-value" id="search-found">-</div>
+                <div class="stat-hint" id="search-found-hint">等待执行</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">ASL</div>
+                <div class="stat-value" id="search-asl">-</div>
+                <div class="stat-hint">平均查找长度</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">本次比较次数</div>
+                <div class="stat-value" id="search-comparisons">-</div>
+                <div class="stat-hint">关键字比较次数</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">命中位置 / 匹配数</div>
+                <div class="stat-value" id="search-position">-</div>
+                <div class="stat-hint">不同策略含义不同</div>
+              </div>
+            </div>
+
+            <section class="card" style="margin-top:16px">
+              <div class="card-header">
+                <div>
+                  <h3>查找结果</h3>
+                  <p id="search-result-note">命中后展示股票基本信息；字典树可能返回多条结果。</p>
+                </div>
+                <span class="badge badge-slate" id="search-result-badge">等待执行</span>
+              </div>
+              <div id="search-result">
+                <div class="empty-state">
+                  <div class="empty-icon">⌕</div>
+                  <div>尚未执行查找。选择策略并输入英文名后点击“执行查找”。</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>7 种策略 ASL 对比</h3>
+                <p id="metric-note">基于同一批 300 支股票计算。</p>
+              </div>
+              <span class="badge badge-violet">ASL</span>
+            </div>
+            <div class="metric-list" id="metric-bars">
+              <div class="empty-state">
+                <div class="empty-icon">◌</div>
+                <div>正在计算 ASL…</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>策略说明</h3>
+                <p>不同数据结构的适用场景与复杂度。</p>
+              </div>
+            </div>
+            <div class="scroll-box" style="border:none;max-height:none">
+              <table>
+                <thead>
+                  <tr>
+                    <th>策略</th>
+                    <th>复杂度</th>
+                    <th>适用场景</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>顺序查找</strong></td>
+                    <td>O(n)</td>
+                    <td>数据量小、保持原始顺序</td>
+                  </tr>
+                  <tr>
+                    <td><strong>折半查找</strong></td>
+                    <td>O(log n)</td>
+                    <td>静态有序表，需先排序</td>
+                  </tr>
+                  <tr>
+                    <td><strong>二叉排序树</strong></td>
+                    <td>平均 O(log n)</td>
+                    <td>频繁动态增删记录</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3 阶 B 树</strong></td>
+                    <td>O(log n)</td>
+                    <td>按页访问外存，降低树高</td>
+                  </tr>
+                  <tr>
+                    <td><strong>字典树</strong></td>
+                    <td>O(前缀长度)</td>
+                    <td>英文名前缀匹配</td>
+                  </tr>
+                  <tr>
+                    <td><strong>开放地址散列</strong></td>
+                    <td>平均 O(1)</td>
+                    <td>线性探测，表长 400、除数 397</td>
+                  </tr>
+                  <tr>
+                    <td><strong>链地址散列</strong></td>
+                    <td>平均 O(1)</td>
+                    <td>冲突数据挂链，397 个桶</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/search.js"></script>
+</body>
+
+</html>

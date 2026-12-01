@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成交量统计 · 股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+
+<body data-page="sort">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3>排序条件</h3>
+              <p>根据算法要求筛选股票，并统计关键字比较次数 KCN 与记录移动次数 RMN。</p>
+            </div>
+            <span class="badge badge-teal">第 11-14 关</span>
+          </div>
+          <form id="sort-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="sort-method">排序算法</label>
+                <select id="sort-method"></select>
+              </div>
+              <div class="field" id="field-date">
+                <label for="sort-date">指定日期</label>
+                <select id="sort-date"></select>
+                <span class="hint">直接插入、快速、堆排序需要日期。</span>
+              </div>
+              <div class="field" id="field-city">
+                <label for="sort-city">指定城市</label>
+                <select id="sort-city"></select>
+                <span class="hint">快速排序按城市加日期筛选。</span>
+              </div>
+              <div class="field" id="field-industry">
+                <label for="sort-industry">指定行业编码</label>
+                <select id="sort-industry"></select>
+                <span class="hint">堆排序输出 Top3；归并排序按日期汇总成交量。</span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="sort-run" type="submit">执行统计</button>
+              <button class="btn btn-sm" id="sort-reset" type="button">重置条件</button>
+            </div>
+          </form>
+          <div class="alert alert-info" style="margin-top:16px">
+            <span>指标</span>
+            <div>KCN（Key Comparing Number）为排序过程中的关键字比较次数；RMN（Record Moving Number）为记录移动次数。实现口径与任务书示例代码保持一致。</div>
+          </div>
+        </section>
+
+        <div class="stats-grid" style="margin-top:16px">
+          <div class="stat-card">
+            <div class="stat-label">关键字比较次数 KCN</div>
+            <div class="stat-value" id="sort-kcn">-</div>
+            <div class="stat-hint">排序过程累计</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">记录移动次数 RMN</div>
+            <div class="stat-value" id="sort-rmn">-</div>
+            <div class="stat-hint">排序过程累计</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">参与统计记录数</div>
+            <div class="stat-value" id="sort-count">-</div>
+            <div class="stat-hint" id="sort-method-label">等待执行</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">输出顺序</div>
+            <div class="stat-value" style="font-size:18px" id="sort-order">-</div>
+            <div class="stat-hint" id="sort-order-hint">由算法决定</div>
+          </div>
+        </div>
+
+        <section class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div>
+              <h3>统计结果</h3>
+              <p id="sort-message">选择算法与筛选条件后执行统计。</p>
+            </div>
+            <span class="badge badge-slate" id="sort-result-badge">等待执行</span>
+          </div>
+          <div id="sort-result">
+            <div class="empty-state">
+              <div class="empty-icon">⇅</div>
+              <div>尚无排序结果。</div>
+            </div>
+          </div>
+          <div id="sort-daily-wrap" style="display:none;margin-top:18px">
+            <div class="card-header">
+              <div>
+                <h3>日期-成交量分布</h3>
+                <p>归并排序后的日期成交量，按成交量从小到大排列。</p>
+              </div>
+              <span class="badge badge-violet">归并排序</span>
+            </div>
+            <div class="bar-chart" id="sort-daily"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/sort.js"></script>
+</body>
+
+</html>

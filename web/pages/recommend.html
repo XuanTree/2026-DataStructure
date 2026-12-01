@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>股票推荐 · 股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/kg.css">
+</head>
+
+<body data-page="recommend">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <div class="grid grid-3">
+          <section class="card" style="grid-column: span 2">
+            <div class="card-header">
+              <div>
+                <h3>输入股票相关实体</h3>
+                <p>支持行业编码、行业大类、行业二级类、城市、省份、上市交易所、机构、地址与主营业务等实体。</p>
+              </div>
+              <span class="badge badge-teal">第 20 关</span>
+            </div>
+            <form id="recommend-form">
+              <div class="field">
+                <label for="recommend-entity">实体名称</label>
+                <input class="input" id="recommend-entity" list="recommend-entity-list" value="C40"
+                  placeholder="例如：C40、制造业、北京市、上交所" required>
+                <span class="hint">只输出与输入实体直接相连的股票，不递归多跳。</span>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">生成推荐</button>
+                <button class="btn btn-sm" type="button" id="recommend-clear">清空结果</button>
+              </div>
+            </form>
+            <datalist id="recommend-entity-list"></datalist>
+            <div class="example-chips">
+              <span class="example-chip" data-entity="C40">C40 行业编码</span>
+              <span class="example-chip" data-entity="制造业">制造业</span>
+              <span class="example-chip" data-entity="北京市">北京市</span>
+              <span class="example-chip" data-entity="上交所">上交所</span>
+              <span class="example-chip" data-entity="软件和信息技术服务业">行业二级类</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>推荐说明</h3>
+                <p>推荐属性按固定顺序输出。</p>
+              </div>
+            </div>
+            <ul class="list-clean">
+              <li>主营业务</li>
+              <li>注册地址</li>
+              <li>所在城市</li>
+              <li>所在省份</li>
+              <li>行业二级类</li>
+              <li>行业大类</li>
+              <li>行业编码</li>
+              <li>上市交易所</li>
+              <li>所属机构</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="stats-grid" style="margin-top:16px">
+          <div class="stat-card">
+            <div class="stat-label">实体是否存在</div>
+            <div class="stat-value" id="recommend-found">-</div>
+            <div class="stat-hint" id="recommend-found-hint">等待查询</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">推荐股票数</div>
+            <div class="stat-value" id="recommend-count">-</div>
+            <div class="stat-hint">只统计直接相连股票</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">查询实体</div>
+            <div class="stat-value" style="font-size:18px" id="recommend-entity-label">-</div>
+            <div class="stat-hint" id="recommend-message">等待执行</div>
+          </div>
+        </div>
+
+        <section class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div>
+              <h3>推荐结果</h3>
+              <p>每张卡片展示一支直接相连股票的三元组信息。</p>
+            </div>
+            <span class="badge badge-slate" id="recommend-badge">等待执行</span>
+          </div>
+          <div id="recommend-result">
+            <div class="empty-state">
+              <div class="empty-icon">★</div>
+              <div>输入实体后点击“生成推荐”。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/recommend.js"></script>
+</body>
+
+</html>

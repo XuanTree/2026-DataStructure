@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识图谱 · 股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/kg.css">
+</head>
+
+<body data-page="kg">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <div class="tabs" id="kg-tabs">
+          <button class="tab-btn active" type="button" data-tab="entity">第 17 关 · 实体识别</button>
+          <button class="tab-btn" type="button" data-tab="relation">第 18 关 · 关系抽取</button>
+          <button class="tab-btn" type="button" data-tab="graph">第 19 关 · 图谱构建</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="entity">
+          <div class="grid grid-2">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>基于 BF 算法的实体识别</h3>
+                  <p>规则中的 * 表示匹配任意一个中文字符，连续 * 捕获的内容即为实体。</p>
+                </div>
+                <span class="badge badge-teal">BF 算法</span>
+              </div>
+              <form id="entity-form">
+                <div class="field">
+                  <label for="entity-rule">实体识别规则</label>
+                  <input class="input" id="entity-rule" value="****隶属于" required>
+                  <span class="hint">例如 ****隶属于 表示匹配 4 个字符加“隶属于”。</span>
+                </div>
+                <div class="field" style="margin-top:12px">
+                  <label for="entity-text">非结构化文本</label>
+                  <textarea id="entity-text" required>乐鑫科技隶属于乐鑫信息科技(上海)股份有限公司，信质集团隶属于信质集团股份有限公司。</textarea>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">识别实体</button>
+                </div>
+              </form>
+              <div class="example-chips">
+                <span class="example-chip" data-entity-rule="****隶属于"
+                  data-entity-text="乐鑫科技隶属于乐鑫信息科技(上海)股份有限公司，信质集团隶属于信质集团股份有限公司。">示例：****隶属于</span>
+                <span class="example-chip" data-entity-rule="****专注于****"
+                  data-entity-text="同惠电子专注于电子测量仪器的研发、生产与销售。">示例：****专注于****</span>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>识别结果</h3>
+                  <p id="entity-result-note">等待执行实体识别。</p>
+                </div>
+                <span class="badge badge-slate" id="entity-result-badge">等待执行</span>
+              </div>
+              <div id="entity-result">
+                <div class="empty-state">
+                  <div class="empty-icon">◌</div>
+                  <div>输入规则与文本后点击“识别实体”。</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="relation">
+          <div class="grid grid-2">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>基于 BF 算法的关系抽取</h3>
+                  <p>匹配两个实体之间的内容，与关系规则逐一比较，输出三元组。</p>
+                </div>
+                <span class="badge badge-violet">规则匹配</span>
+              </div>
+              <form id="relation-form">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="relation-e1">实体 1（A）</label>
+                    <input class="input" id="relation-e1" value="同惠电子" required>
+                  </div>
+                  <div class="field">
+                    <label for="relation-e2">实体 2（B）</label>
+                    <input class="input" id="relation-e2" value="电子测量仪器的研发、生产与销售" required>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:12px">
+                  <label for="relation-text">非结构化文本</label>
+                  <textarea id="relation-text" required>同惠电子专注于电子测量仪器的研发、生产与销售。</textarea>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">抽取关系</button>
+                </div>
+              </form>
+              <div class="example-chips">
+                <span class="example-chip" data-rel="主营业务为">示例：专注于</span>
+                <span class="example-chip" data-rel="所属机构">示例：所属机构为</span>
+                <span class="example-chip" data-rel="具有注册地址">示例：位于</span>
+              </div>
+              <div class="divider"></div>
+              <div class="section-note">
+                <span class="badge badge-slate">规则</span>
+                <div>属于行业大类：A行业类别为B / A属于B；所属机构：A所属机构为B / A的公司是B / A隶属B；具有注册地址：A位于B / A坐落于B / A总部在B；主营业务为：A包括B / A专注于B /
+                  A主营业务为B。</div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>抽取结果</h3>
+                  <p id="relation-result-note">等待执行关系抽取。</p>
+                </div>
+                <span class="badge badge-slate" id="relation-result-badge">等待执行</span>
+              </div>
+              <div id="relation-result">
+                <div class="empty-state">
+                  <div class="empty-icon">◌</div>
+                  <div>输入实体与文本后点击“抽取关系”。</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="graph">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>邻接表股票知识图谱</h3>
+                <p>读取 entity.txt 与 relation.txt，为每条三元组建立正向与反向边，形成无向邻接表。</p>
+              </div>
+              <div class="kg-metric-pills">
+                <span class="kg-metric-pill">节点 <b id="kg-stat-nodes">-</b></span>
+                <span class="kg-metric-pill">弧 <b id="kg-stat-edges">-</b></span>
+                <span class="kg-metric-pill">三元组 <b id="kg-stat-triples">-</b></span>
+                <span class="kg-metric-pill">实体 <b id="kg-stat-entities">-</b></span>
+              </div>
+            </div>
+
+            <div class="kg-layout">
+              <div>
+                <div class="kg-toolbar">
+                  <div class="field" style="min-width:180px">
+                    <label for="kg-type-filter">实体类型过滤</label>
+                    <select id="kg-type-filter">
+                      <option value="all">全部类型</option>
+                    </select>
+                  </div>
+                  <div class="field" style="min-width:150px">
+                    <label for="kg-edge-limit">边数量上限</label>
+                    <select id="kg-edge-limit">
+                      <option value="300">300 条弧</option>
+                      <option value="600" selected>600 条弧</option>
+                      <option value="1200">1200 条弧</option>
+                      <option value="2400">2400 条弧</option>
+                      <option value="5400">全部 5400 条弧</option>
+                    </select>
+                  </div>
+                  <span class="spacer"></span>
+                  <button class="btn btn-sm" id="kg-reload" type="button">重新加载图谱</button>
+                </div>
+                <div class="kg-stage">
+                  <canvas id="kg-canvas"></canvas>
+                  <div class="kg-hint">滚轮缩放 · 拖拽平移 · 点击节点查看</div>
+                </div>
+                <div class="kg-legend" id="kg-legend"></div>
+              </div>
+
+              <aside class="kg-side">
+                <section class="card" style="padding:16px">
+                  <div class="card-header" style="margin-bottom:10px">
+                    <div>
+                      <h3>节点详情</h3>
+                      <p>点击画布中的节点查看属性。</p>
+                    </div>
+                  </div>
+                  <div class="kg-node-info" id="kg-node-info">
+                    <div class="empty-state" style="padding:20px">
+                      <div class="empty-icon">◇</div>
+                      <div>未选择节点。</div>
+                    </div>
+                  </div>
+                </section>
+                <section class="card" style="padding:16px">
+                  <div class="card-header" style="margin-bottom:12px">
+                    <div>
+                      <h3>实体类型分布</h3>
+                      <p>10 类实体的数量统计。</p>
+                    </div>
+                  </div>
+                  <div class="kg-type-list" id="kg-type-list">
+                    <div class="empty-state" style="padding:20px">
+                      <div class="empty-icon">◌</div>
+                      <div>正在统计…</div>
+                    </div>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/kg.js"></script>
+</body>
+
+</html>

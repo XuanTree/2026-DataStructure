@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>股票信息管理 · 股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+
+<body data-page="manage">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <div class="grid grid-3">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>第 1 关 · 按位序输出</h3>
+                <p>输入股票在顺序表中的位置，输出该股票全部信息与每日行情。</p>
+              </div>
+              <span class="badge badge-teal">顺序表</span>
+            </div>
+            <form id="pos-form">
+              <div class="field">
+                <label for="pos-input">股票位序 pos</label>
+                <input class="input" id="pos-input" type="number" min="1" max="300" value="1" required>
+                <span class="hint">取值范围 1 到 300，对应 stocks.txt 中的记录顺序。</span>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">输出该位置股票</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>第 2 关 · 删除股票</h3>
+                <p>按股票简称删除记录，并写出 data/new_stocks.txt。</p>
+              </div>
+              <span class="badge badge-rose">顺序表删除</span>
+            </div>
+            <form id="delete-form">
+              <div class="field">
+                <label for="delete-name">股票简称</label>
+                <input class="input" id="delete-name" list="stock-name-list" placeholder="例如：乐鑫科技" required>
+                <span class="hint">删除后其余元素前移，长度减一，并输出被删除股票的全部信息。</span>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-danger" type="submit">删除股票</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>第 3 关 · 修改公司全称</h3>
+                <p>按股票简称定位记录，修改机构名称后写出 new_stocks.txt。</p>
+              </div>
+              <span class="badge badge-violet">顺序表修改</span>
+            </div>
+            <form id="modify-form">
+              <div class="field">
+                <label for="modify-name">股票简称</label>
+                <input class="input" id="modify-name" list="stock-name-list" placeholder="例如：乐鑫科技" required>
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label for="modify-company">修改后的公司全称</label>
+                <input class="input" id="modify-company" placeholder="例如：乐鑫信息科技(上海)股份有限公司" required>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">保存修改</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <datalist id="stock-name-list"></datalist>
+
+        <section class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div>
+              <h3>操作结果</h3>
+              <p id="action-result-note">执行上方任一操作后，这里会显示被输出、删除或修改的股票。</p>
+            </div>
+            <span class="badge badge-slate" id="action-result-badge">等待操作</span>
+          </div>
+          <div id="action-result">
+            <div class="empty-state">
+              <div class="empty-icon">◇</div>
+              <div>尚未执行操作。可以先从左侧列表选择一支股票查看详情。</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="split-layout" style="margin-top:16px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>股票顺序表</h3>
+                <p>点击任意一行，在右侧查看完整基本信息与每日行情。</p>
+              </div>
+              <span class="badge badge-teal" id="stock-count">-</span>
+            </div>
+            <div class="toolbar" style="margin-bottom:12px">
+              <input class="input" id="stock-search" style="max-width:300px" placeholder="搜索简称、英文名、代码、公司或行业编码">
+              <button class="btn btn-sm" id="stock-refresh" type="button">刷新</button>
+              <span class="spacer"></span>
+              <span class="pager" id="stock-range">-</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>位序</th>
+                    <th>股票简称</th>
+                    <th>英文名</th>
+                    <th>行业编码</th>
+                    <th>城市</th>
+                    <th>行情数</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body">
+                  <tr>
+                    <td colspan="7" class="table-empty">正在加载股票顺序表…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="toolbar" style="margin-top:12px">
+              <button class="btn btn-sm" id="prev-page" type="button">上一页</button>
+              <button class="btn btn-sm" id="next-page" type="button">下一页</button>
+              <span class="spacer"></span>
+              <span class="muted" id="page-label">第 1 页</span>
+            </div>
+          </section>
+
+          <section class="card" id="stock-detail">
+            <div class="card-header">
+              <div>
+                <h3>股票详情</h3>
+                <p>选择左侧列表中的股票后展示。</p>
+              </div>
+            </div>
+            <div class="empty-state">
+              <div class="empty-icon">▤</div>
+              <div>尚未选择股票。</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/manage.js"></script>
+</body>
+
+</html>

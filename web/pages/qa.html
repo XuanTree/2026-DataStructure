@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能问答 · 股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+
+<body data-page="qa">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <div class="grid grid-2">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>股票知识图谱问答</h3>
+                <p>问题中的实体将被识别并在知识图谱中检索；回答严格以图谱三元组为依据。</p>
+              </div>
+              <span class="badge badge-violet">第 21 关 · 选做</span>
+            </div>
+            <form id="qa-form">
+              <div class="field">
+                <label for="qa-question">输入问题</label>
+                <textarea id="qa-question" style="min-height:130px" required>北京市有哪些股票？</textarea>
+                <span class="hint">支持“某城市 / 省份 / 行业编码 / 交易所有哪些股票”以及“某股票的关系与属性”等问题。</span>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">提问</button>
+                <button class="btn btn-sm" type="button" id="qa-clear">清空</button>
+              </div>
+            </form>
+            <div class="example-chips">
+              <span class="example-chip" data-question="北京市有哪些股票？">北京市有哪些股票？</span>
+              <span class="example-chip" data-question="C40 行业编码有哪些股票？">C40 行业股票</span>
+              <span class="example-chip" data-question="制造业有哪些股票？">制造业股票</span>
+              <span class="example-chip" data-question="乐鑫科技的所属机构是什么？">乐鑫科技所属机构</span>
+            </div>
+            <div class="divider"></div>
+            <div class="alert alert-info">
+              <span>检索增强</span>
+              <div>系统先识别问题中的实体，再从知识图谱检索直接相连的股票与三元组，最后生成回答。若未检索到相关内容，统一输出“知识图谱中无相关内容”，不编造图谱外信息。</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>回答</h3>
+                <p id="qa-note">等待提问。</p>
+              </div>
+              <span class="badge badge-slate" id="qa-badge">等待提问</span>
+            </div>
+            <div id="qa-answer">
+              <div class="empty-state">
+                <div class="empty-icon">✦</div>
+                <div>输入问题后点击“提问”。</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div>
+              <h3>问答流程</h3>
+              <p>知识图谱检索增强的典型流程。</p>
+            </div>
+          </div>
+          <div class="arch-flow">
+            <div class="arch-node"><strong>问题输入</strong><small>自然语言问题文本</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>实体识别</strong><small>匹配图谱中的实体名称</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>图谱检索</strong><small>邻接表查找直接相连股票</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>答案生成</strong><small>基于三元组组织自然语言</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>统一兜底</strong><small>无相关内容时明确提示</small></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/qa.js"></script>
+</body>
+
+</html>

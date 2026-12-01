@@ -1,11 +1,228 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>股票信息管理与智能分析系统</title>
+  <link rel="stylesheet" href="/css/main.css">
 </head>
-<body>
-  
+
+<body data-page="home">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="content">
+        <section class="hero">
+          <span class="eyebrow">A 股 · 数据结构课程设计 · 智能分析</span>
+          <h1>输入一只股票，开始你的研究</h1>
+          <p>
+            覆盖股票基本信息、每日行情与知识图谱。支持 7 种查找策略、4 种排序算法、知识图谱推荐与检索增强问答，
+            所有结果均由本地 C++ 数据结构与算法实时计算，并通过 mongoose 本地服务返回网页端。
+          </p>
+          <form class="hero-search" id="hero-search-form">
+            <input id="hero-search-input" placeholder="输入股票英文名，例如 Espressif Technology" autocomplete="off">
+            <button class="btn btn-accent" type="submit">查询 / 生成</button>
+          </form>
+          <div class="hero-quick">
+            <span>热门：</span>
+            <button type="button" data-keyword="Espressif Technology">Espressif Technology</button>
+            <button type="button" data-keyword="Digital China">Digital China</button>
+            <button type="button" data-keyword="Xinzhi Group">Xinzhi Group</button>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-ghost-light" href="/pages/manage.html">股票信息管理</a>
+            <a class="btn btn-ghost-light" href="/pages/search.html">多策略查找</a>
+            <a class="btn btn-ghost-light" href="/pages/kg.html">知识图谱</a>
+          </div>
+          <div class="hero-badges">
+            <span class="pill"><b id="hero-stocks">300</b> 支股票</span>
+            <span class="pill"><b id="hero-details">57,046</b> 条每日行情</span>
+            <span class="pill"><b id="hero-entities">1,439</b> 个实体</span>
+            <span class="pill"><b id="hero-triples">2,700</b> 条三元组</span>
+            <span class="pill"><b id="hero-dates">加载中</b></span>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <div>
+            <h2>数据概览</h2>
+            <p>系统启动时从 data 目录加载股票、每日行情与知识图谱数据。</p>
+          </div>
+          <span class="badge badge-teal" id="data-dir-badge">本地数据仓库</span>
+        </div>
+        <section class="stats-grid" id="home-stats">
+          <div class="stat-card">
+            <div class="stat-label">股票总数</div>
+            <div class="stat-value" id="stat-stocks">-</div>
+            <div class="stat-hint">stocks.txt 顺序表记录</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">每日行情行数</div>
+            <div class="stat-value" id="stat-details">-</div>
+            <div class="stat-hint">detail 文件夹 300 个文本文件</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">知识图谱实体</div>
+            <div class="stat-value" id="stat-entities">-</div>
+            <div class="stat-hint">entity.txt · 10 种实体类型</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">知识图谱三元组</div>
+            <div class="stat-value" id="stat-triples">-</div>
+            <div class="stat-hint">relation.txt · 9 种关系类型</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">图节点 / 边</div>
+            <div class="stat-value" id="stat-graph">-</div>
+            <div class="stat-hint">邻接表正向与反向边</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">行情日期范围</div>
+            <div class="stat-value" style="font-size:18px" id="stat-dates">-</div>
+            <div class="stat-hint">每日行情覆盖区间</div>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <div>
+            <h2>最新交易日 · 股票涨跌热力</h2>
+            <p id="market-snapshot-note">按成交量排序展示最新交易日股票涨跌，红色为上涨，绿色为下跌。</p>
+          </div>
+          <span class="badge badge-slate" id="market-date">-</span>
+        </div>
+        <section class="card">
+          <div class="market-summary" id="market-summary">
+            <div class="empty-state" style="padding:22px">
+              <div class="empty-icon">◌</div>
+              <div>正在加载最新行情…</div>
+            </div>
+          </div>
+          <div class="heatmap" id="market-heatmap"></div>
+          <div class="section-note" style="margin-top:12px">
+            <span class="badge badge-slate">说明</span>
+            <div>色块颜色代表涨跌幅，格子按成交量从高到低排列；悬停可查看股票名称、行业、城市与涨跌额。</div>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <div>
+            <h2>功能模块</h2>
+            <p>覆盖任务书第 1-14 关与第 17-21 关，华为平台并行分析模块不在网页端展示。</p>
+          </div>
+        </div>
+        <section class="feature-grid">
+          <a class="feature-card" href="/pages/manage.html">
+            <div class="feature-icon">▤</div>
+            <h3>股票信息管理</h3>
+            <p>从 stocks.txt 与 detail 目录构建顺序表，支持按位序输出、按股票简称删除与修改公司全称，并写出 new_stocks.txt。</p>
+            <div class="feature-meta"><span>第 1-3 关 · 顺序表</span><span class="arrow">→</span></div>
+          </a>
+          <a class="feature-card" href="/pages/search.html">
+            <div class="feature-icon">⌕</div>
+            <h3>多策略股票查找</h3>
+            <p>顺序查找、折半查找、二叉排序树、3 阶 B 树、字典树、开放地址散列与链地址散列，并对比平均查找长度 ASL。</p>
+            <div class="feature-meta"><span>第 4-10 关 · 7 种策略</span><span class="arrow">→</span></div>
+          </a>
+          <a class="feature-card" href="/pages/sort.html">
+            <div class="feature-icon">⇅</div>
+            <h3>股票成交量统计</h3>
+            <p>直接插入排序、快速排序、堆排序与归并排序，按日期、城市与行业编码统计成交量，并输出 KCN / RMN。</p>
+            <div class="feature-meta"><span>第 11-14 关 · 4 种排序</span><span class="arrow">→</span></div>
+          </a>
+          <a class="feature-card" href="/pages/kg.html">
+            <div class="feature-icon">◈</div>
+            <h3>股票知识图谱</h3>
+            <p>基于 BF 算法完成实体识别与关系抽取，读取 entity.txt 与 relation.txt 构建邻接表，并支持图谱可视化。</p>
+            <div class="feature-meta"><span>第 17-19 关 · 邻接表</span><span class="arrow">→</span></div>
+          </a>
+          <a class="feature-card" href="/pages/recommend.html">
+            <div class="feature-icon">★</div>
+            <h3>知识图谱推荐</h3>
+            <p>输入行业编码、城市、省份、交易所等实体，输出直接相连股票的主营业务、注册地址、行业与机构信息。</p>
+            <div class="feature-meta"><span>第 20 关 · 单跳推荐</span><span class="arrow">→</span></div>
+          </a>
+          <a class="feature-card" href="/pages/qa.html">
+            <div class="feature-icon">✦</div>
+            <h3>股票智能问答</h3>
+            <p>从知识图谱检索相关实体与三元组，生成严格基于图谱内容的自然语言回答；未检索到内容时统一提示。</p>
+            <div class="feature-meta"><span>第 21 关 · 选做</span><span class="arrow">→</span></div>
+          </a>
+          <a class="feature-card" href="/pages/about.html">
+            <div class="feature-icon">☰</div>
+            <h3>项目说明</h3>
+            <p>查看技术栈、目录结构、构建方式与接口列表，快速了解本地服务器与前端页面的协作方式。</p>
+            <div class="feature-meta"><span>README · 构建与运行</span><span class="arrow">→</span></div>
+          </a>
+        </section>
+
+        <div class="section-head">
+          <div>
+            <h2>系统架构</h2>
+            <p>浏览器只负责交互与展示，数据结构算法全部在 C++ 后端完成。</p>
+          </div>
+        </div>
+        <section class="card">
+          <div class="arch-flow">
+            <div class="arch-node"><strong>浏览器页面</strong><small>HTML / CSS / 原生 JavaScript<br>fetch 调用 REST API</small>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>mongoose HTTP 服务</strong><small>监听 8080 端口<br>静态文件 + JSON 接口</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>extern "C" API</strong><small>稳定 C 接口<br>参数解析与 JSON 输出</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>C++ 数据结构类</strong><small>DataStore / SearchEngine<br>SortEngine /
+                KnowledgeGraph</small></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>data 文本数据</strong><small>stocks.txt / detail<br>entity.txt /
+                relation.txt</small></div>
+          </div>
+        </section>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>数据文件</h3>
+                <p>任务书给定的 4 类本地数据。</p>
+              </div>
+            </div>
+            <ul class="list-clean">
+              <li><strong>stocks.txt</strong>：300 支股票基本信息，记录之间用 # 分隔。</li>
+              <li><strong>detail/*.txt</strong>：300 支股票的每日行情，字段用分号分隔。</li>
+              <li><strong>entity.txt</strong>：知识图谱实体及实体类型。</li>
+              <li><strong>relation.txt</strong>：知识图谱三元组，头实体、关系、尾实体。</li>
+            </ul>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3>实体类型分布</h3>
+                <p>来自 entity.txt 的 10 类实体统计。</p>
+              </div>
+            </div>
+            <div class="bar-chart" id="type-bars">
+              <div class="empty-state">
+                <div class="empty-icon">◌</div>
+                <div>正在统计实体分布…</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <p class="section-note" style="margin-top:22px">
+          <span class="badge badge-slate">提示</span>
+          页面必须通过本地服务器访问：在项目根目录运行 bin/app，然后打开 http://127.0.0.1:8080。直接双击 index.html 无法调用接口。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/scripts/api.js"></script>
+  <script src="/scripts/layout.js"></script>
+  <script src="/scripts/home.js"></script>
 </body>
+
 </html>
